@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SIA Terdistribusi | Konsol Data Akademik</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke konten utama</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <h1 class="brand-name">SIA Terdistribusi</h1>
+        <p class="brand-sub">Konsol data akademik tiga shard</p>
+      </div>
+      <div class="header-actions">
+        <p class="health-summary" id="health-summary" role="status" aria-live="polite">
+          <span class="status-dot unknown" aria-hidden="true"></span>
+          <span id="health-text">Memuat status shard...</span>
+        </p>
+        <button type="button" class="btn btn-quiet" id="btn-refresh">Muat ulang</button>
+        <button type="button" class="btn btn-quiet" id="btn-theme" aria-label="Aktifkan mode gelap">Mode gelap</button>
+      </div>
+    </div>
+    <nav class="tab-nav" aria-label="Navigasi utama">
+      <div class="tab-list" role="tablist" aria-label="Bagian aplikasi">
+        <button type="button" class="tab-btn" role="tab" id="tab-meja" aria-controls="view-meja" aria-selected="true" tabindex="0" data-view="meja">Meja Kerja</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-mahasiswa" aria-controls="view-mahasiswa" aria-selected="false" tabindex="-1" data-view="mahasiswa">Mahasiswa</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-kursus" aria-controls="view-kursus" aria-selected="false" tabindex="-1" data-view="kursus">Mata Kuliah</button>
+        <button type="button" class="tab-btn" role="tab" id="tab-transaksi" aria-controls="view-transaksi" aria-selected="false" tabindex="-1" data-view="transaksi">Transaksi</button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main" class="page" tabindex="-1">
+    <section id="view-meja" class="view" role="tabpanel" aria-labelledby="tab-meja" tabindex="0">
+      <div class="view-head">
+        <div>
+          <h2>Meja kerja</h2>
+          <p class="lede">Proses enrollment lintas shard dan pantau kondisi tiga shard dari satu layar.</p>
+        </div>
+        <p class="meta-line" id="last-updated">Memuat data...</p>
+      </div>
+
+      <div class="workspace-grid">
+        <section class="panel" aria-labelledby="enroll-title">
+          <h3 id="enroll-title">Proses enrollment lintas shard</h3>
+          <p class="panel-note">Pilih mahasiswa dan mata kuliah. Koordinator menjalankan 2PC ke shard pemilik mahasiswa dan seluruh replika mata kuliah.</p>
+          <form id="enroll-form" class="form-stack">
+            <div class="field">
+              <label for="enroll-student">Mahasiswa</label>
+              <select id="enroll-student" name="student_id" required>
+                <option value="">Memuat mahasiswa...</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="enroll-course">Mata kuliah</label>
+              <select id="enroll-course" name="course_id" required>
+                <option value="">Memuat mata kuliah...</option>
+              </select>
+            </div>
+            <div class="pc-preview" id="enroll-preview">Memuat data untuk pratinjau peserta 2PC...</div>
+            <button type="submit" class="btn btn-primary" id="btn-enroll">Proses enrollment (2PC)</button>
+          </form>
+          <div class="result-box" id="enroll-result" role="status" aria-live="polite">
+            <p class="result-empty">Hasil transaksi akan tampil di sini setelah tombol ditekan.</p>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="shard-title">
+          <div class="panel-head-row">
+            <h3 id="shard-title">Peta tiga shard</h3>
+            <span class="source-note">health, stats, total-credits</span>
+          </div>
+          <div id="shard-list" class="shard-list" aria-live="polite">
+            <p class="loading-text">Memuat status dan statistik shard...</p>
+          </div>
+          <div id="ledger-total" class="ledger-total" aria-live="polite"></div>
+        </section>
+      </div>
+
+      <section class="panel recent-panel" aria-labelledby="recent-title">
+        <div class="panel-head-row">
+          <h3 id="recent-title">Transaksi terbaru</h3>
+          <button type="button" class="btn btn-link" id="btn-all-tx">Lihat semua transaksi</button>
+        </div>
+        <div id="recent-tx" class="recent-tx" aria-live="polite">
+          <p class="loading-text">Memuat log transaksi...</p>
+        </div>
+      </section>
+    </section>
+
+    <section id="view-mahasiswa" class="view" role="tabpanel" aria-labelledby="tab-mahasiswa" tabindex="0" hidden>
+      <div class="view-head">
+        <div>
+          <h2>Data mahasiswa</h2>
+          <p class="lede">Daftar mahasiswa hasil scatter-gather dari tiga shard. Pilih baris untuk melihat transkrip dan enrollment.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-open-student-dialog">Tambah mahasiswa</button>
+      </div>
+      <div id="notice-mahasiswa" class="notice" role="status" hidden></div>
+
+      <div class="split-grid">
+        <section class="panel" aria-labelledby="student-list-title">
+          <div class="panel-head-row">
+            <h3 id="student-list-title">Daftar mahasiswa</h3>
+            <span class="count-note" id="student-count">Memuat...</span>
+          </div>
+          <div class="field search-field">
+            <label for="student-search">Cari mahasiswa</label>
+            <input type="search" id="student-search" name="student_search" placeholder="Nama, NIM, atau program studi" autocomplete="off">
+          </div>
+          <div id="student-list" class="student-list" aria-live="polite">
+            <p class="loading-text">Memuat mahasiswa dari semua shard...</p>
+          </div>
+        </section>
+
+        <section class="panel detail-panel" aria-labelledby="student-detail-title">
+          <h3 id="student-detail-title">Transkrip dan enrollment</h3>
+          <div id="student-detail" aria-live="polite">
+            <p class="empty-state">Pilih mahasiswa di daftar untuk melihat SKS, IPK, dan mata kuliah yang diambil.</p>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-kursus" class="view" role="tabpanel" aria-labelledby="tab-kursus" tabindex="0" hidden>
+      <div class="view-head">
+        <div>
+          <h2>Mata kuliah</h2>
+          <p class="lede">Tabel courses direplikasi penuh ke tiga shard melalui 2PC. Pembacaan dilayani satu replika acak dengan failover. Batang kuota memakai sisa kuota tertinggi saat ini sebagai acuan.</p>
+        </div>
+        <button type="button" class="btn btn-primary" id="btn-open-course-dialog">Tambah mata kuliah</button>
+      </div>
+      <div id="notice-kursus" class="notice" role="status" hidden></div>
+
+      <section class="panel" aria-labelledby="course-list-title">
+        <div class="panel-head-row">
+          <h3 id="course-list-title">Replika mata kuliah</h3>
+          <span class="count-note" id="course-served">Memuat...</span>
+        </div>
+        <div id="course-list" class="course-list" aria-live="polite">
+          <p class="loading-text">Memuat mata kuliah...</p>
+        </div>
+      </section>
+    </section>
+
+    <section id="view-transaksi" class="view" role="tabpanel" aria-labelledby="tab-transaksi" tabindex="0" hidden>
+      <div class="view-head">
+        <div>
+          <h2>Log koordinator 2PC</h2>
+          <p class="lede">Riwayat keputusan transaksi dari data/txlog.jsonl. Setiap entri memuat GID, peserta, keputusan, dan alasan bila dibatalkan.</p>
+        </div>
+        <div class="head-controls">
+          <div class="field inline-field">
+            <label for="tx-filter">Saring status</label>
+            <select id="tx-filter">
+              <option value="ALL">Semua status</option>
+              <option value="COMMITTED">COMMITTED</option>
+              <option value="ABORTED">ABORTED</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-secondary" id="btn-refresh-tx">Muat ulang log</button>
+        </div>
+      </div>
+
+      <section class="panel" aria-labelledby="tx-list-title">
+        <div class="panel-head-row">
+          <h3 id="tx-list-title">Transaksi tercatat</h3>
+          <span class="count-note" id="tx-count">Memuat...</span>
+        </div>
+        <div id="tx-list" class="tx-list" aria-live="polite">
+          <p class="loading-text">Memuat log transaksi...</p>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>SIA Terdistribusi: API Express di localhost:3000, tiga shard PostgreSQL 16 pada port 25433, 25434, dan 25435.</p>
+  </footer>
+
+  <dialog id="dialog-student" class="dialog" aria-labelledby="dialog-student-title">
+    <form id="form-student" class="dialog-body" novalidate>
+      <div class="dialog-head">
+        <h2 id="dialog-student-title">Tambah mahasiswa</h2>
+        <button type="button" class="btn btn-quiet" data-close-dialog="dialog-student" aria-label="Tutup dialog tambah mahasiswa">Tutup</button>
+      </div>
+      <p class="dialog-note">Data mahasiswa dan transkrip ditulis dalam satu transaksi lokal di shard hasil hash id.</p>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="student-id">ID mahasiswa</label>
+          <input id="student-id" name="id" type="number" min="1" step="1" required inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="student-gpa">IPK awal</label>
+          <input id="student-gpa" name="gpa" type="number" min="0" max="4" step="0.01" value="3.5" required inputmode="decimal">
+        </div>
+      </div>
+      <div class="field">
+        <label for="student-name">Nama</label>
+        <input id="student-name" name="name" type="text" required maxlength="80" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="student-major">Program studi</label>
+        <input id="student-major" name="major" type="text" required maxlength="80" autocomplete="off">
+      </div>
+      <div id="student-form-error" class="form-error" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-student">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-student" data-label="Simpan mahasiswa">Simpan mahasiswa</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-course" class="dialog" aria-labelledby="dialog-course-title">
+    <form id="form-course" class="dialog-body" novalidate>
+      <div class="dialog-head">
+        <h2 id="dialog-course-title">Tambah mata kuliah</h2>
+        <button type="button" class="btn btn-quiet" data-close-dialog="dialog-course" aria-label="Tutup dialog tambah mata kuliah">Tutup</button>
+      </div>
+      <p class="dialog-note">Data mata kuliah ditulis ke semua replika melalui 2PC. Jika satu shard menolak, semua replika dibatalkan.</p>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="course-id">ID mata kuliah</label>
+          <input id="course-id" name="id" type="number" min="1" step="1" required inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="course-code">Kode</label>
+          <input id="course-code" name="code" type="text" required maxlength="20" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="course-name">Nama mata kuliah</label>
+        <input id="course-name" name="name" type="text" required maxlength="100" autocomplete="off">
+      </div>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="course-credits">SKS</label>
+          <input id="course-credits" name="credits" type="number" min="1" step="1" required inputmode="numeric">
+        </div>
+        <div class="field">
+          <label for="course-quota">Kuota</label>
+          <input id="course-quota" name="quota" type="number" min="0" step="1" required inputmode="numeric">
+        </div>
+      </div>
+      <div id="course-form-error" class="form-error" role="alert" hidden></div>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-secondary" data-close-dialog="dialog-course">Batal</button>
+        <button type="submit" class="btn btn-primary" id="btn-save-course" data-label="Simpan mata kuliah">Simpan mata kuliah</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

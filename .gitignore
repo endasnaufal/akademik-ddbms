@@ -1,0 +1,6 @@
+node_modules/
+.env
+data/*.jsonl
+bench/results-*.txt
+bench/logs/
+npm-debug.log*

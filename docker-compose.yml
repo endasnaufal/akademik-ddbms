@@ -1,0 +1,52 @@
+name: ddbms-akademik
+
+x-postgres-common: &postgres-common
+  image: postgres:16-alpine
+  environment:
+    POSTGRES_USER: postgres
+    POSTGRES_PASSWORD: secret
+    POSTGRES_DB: campus
+  command:
+    - postgres
+    - -c
+    - max_prepared_transactions=100
+    - -c
+    - max_connections=100
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U postgres -d campus"]
+    interval: 3s
+    timeout: 3s
+    retries: 20
+
+services:
+  shard1:
+    <<: *postgres-common
+    container_name: akademik-shard1
+    ports:
+      - "127.0.0.1:25433:5432"
+    volumes:
+      - shard1-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  shard2:
+    <<: *postgres-common
+    container_name: akademik-shard2
+    ports:
+      - "127.0.0.1:25434:5432"
+    volumes:
+      - shard2-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  shard3:
+    <<: *postgres-common
+    container_name: akademik-shard3
+    ports:
+      - "127.0.0.1:25435:5432"
+    volumes:
+      - shard3-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+volumes:
+  shard1-data:
+  shard2-data:
+  shard3-data:

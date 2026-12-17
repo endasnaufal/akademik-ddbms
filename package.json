@@ -1,0 +1,18 @@
+{
+  "name": "akademik-ddbms",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sistem informasi akademik terdistribusi: sharding PostgreSQL, replikasi mata kuliah, query scatter-gather, agregasi lintas shard, dan transaksi 2PC",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node seed.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "autocannon": "^9.0.0"
+  }
+}
